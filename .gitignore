@@ -1,0 +1,22 @@
+# Python & uv
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets & local configs
+.env
+*.local.yaml
+
+# Heavy artifacts (data & model weights)
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+models/
+*.onnx
+*.bin
+*.safetensors
+*.index
