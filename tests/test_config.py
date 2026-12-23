@@ -1,23 +1,31 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 from pydantic import ValidationError
 
 from engine.config import RetrievalConfig, Settings
 
 
-def test_default_settings_load_cleanly() -> None:
-    settings = Settings(_env_file=None)
+def test_default_settings_load_cleanly(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    settings = Settings()
     assert settings.app_name == "tech-rag-engine"
     assert settings.retrieval.chunk_size == 512
     assert settings.retrieval.chunk_overlap == 64
 
 
-def test_env_override_and_secret_masking(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_env_override_and_secret_masking(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("RETRIEVAL__CHUNK_SIZE", "256")
     monkeypatch.setenv("LLM__API_KEY", "sk-super-secret-value")
 
-    settings = Settings(_env_file=None)
+    settings = Settings()
     assert settings.retrieval.chunk_size == 256
     assert "sk-super-secret-value" not in str(settings.llm.api_key)
     assert settings.llm.api_key.get_secret_value() == "sk-super-secret-value"

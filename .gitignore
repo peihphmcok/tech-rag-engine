@@ -20,3 +20,5 @@ models/
 *.bin
 *.safetensors
 *.index
+
+plan.pdf
