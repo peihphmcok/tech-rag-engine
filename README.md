@@ -14,7 +14,6 @@ Production-ready hybrid RAG engine (no black-box wrappers) built on CPU: ONNX IN
   - Reranker: `ms-marco-MiniLM-L-6-v2`
 
 ### Day 1 — 21/12/2026 (Core Foundation)
-**Commit:** `1e028e9` — `feat(core): add typed config, structured json logging, and quality tooling`
 - Set up `src/engine/` package layout (`ingestion`, `inference`, `retrieval`, `generation`, `evaluation`, `api`, `telemetry`).
 - Configured `pyproject.toml` with `uv_build`, `ruff`, `mypy` (`strict = true`), `pytest`, and `pyrefly`.
 - Built `src/engine/config.py` (`pydantic-settings`): `PathsConfig`, `RetrievalConfig`, `LLMConfig`, nested `.env` overrides (`env_nested_delimiter="__"`), `SecretStr` for `api_key`, cross-field validators, and cached singleton `get_settings()`.
@@ -22,7 +21,6 @@ Production-ready hybrid RAG engine (no black-box wrappers) built on CPU: ONNX IN
 - Added unit tests: `tests/test_config.py`, `tests/test_logging.py`.
 
 ### Day 2 — 22/12/2026 (Ingestion Pipeline)
-**Commit:** `e4fd771` — `feat(ingestion): add heading-aware markdown chunker, schema validation, and ingestion CLI`
 - Defined Pydantic validation schemas in `src/engine/ingestion/schemas.py` (`RawDocument`, `Chunk`, `IngestionManifest`).
 - Built `src/engine/ingestion/loader.py` to load Markdown files, reject empty/invalid files, and compute SHA-256 hashes.
 - Built `src/engine/ingestion/chunker.py`: heading-aware Markdown chunker preserving fenced code blocks, overlap, and metadata (`section_path`, `chunk_id`, `content_hash`).
@@ -31,7 +29,6 @@ Production-ready hybrid RAG engine (no black-box wrappers) built on CPU: ONNX IN
 - **Ingestion output (`data/processed/manifest.json`):** 43/43 valid files, `chunk_size=512`, `chunk_overlap=64`, **1,061 chunks** (**2 deduplicated**).
 
 ### Day 3 — 23/12/2026 (ONNX Export, INT8 Quantization & CPU Benchmarks)
-**Commit:** `0a39a46` — `feat(inference): export ONNX FP32/INT8 models, pure ORT wrappers, and CPU benchmarks`
 - Added `InferenceConfig` to `src/engine/config.py` and the `export` dependency group (`torch`, `transformers`, `onnx`, `psutil`) in `pyproject.toml`.
 - Built `scripts/export_onnx.py`: FP32 ONNX export → pre-processing → dynamic INT8 quantization (`QUInt8` for `MatMul`/`Gemm`).
 - Built pure `onnxruntime` wrappers (no high-level wrappers):
@@ -55,3 +52,10 @@ Production-ready hybrid RAG engine (no black-box wrappers) built on CPU: ONNX IN
 - Built `src/engine/retrieval/vector_store.py` wrapping `faiss.IndexFlatIP` on L2-normalized vectors with persisted metadata.
 - Added CLI `scripts/build_index.py` to build both BM25 and FAISS indexes and run side-by-side query checks.
 - Added unit tests: `tests/test_retrieval.py`.
+
+### Day 5 — 25/12/2026 (RRF Fusion & Cross-Encoder Reranking)
+- Extended `src/engine/retrieval/schemas.py` with `FusedHit`, `StageTimings`, `RetrievedChunk`, `RetrievalResult`, and `RetrievalMode`.
+- Implemented hand-written Reciprocal Rank Fusion (`k=60`) in `src/engine/retrieval/fusion.py` with deterministic tie-breaking (`-rrf_score`, `best_rank`, `chunk_id`).
+- Built `src/engine/retrieval/hybrid.py` (`HybridRetriever`) connecting BM25 + FAISS vector search → RRF fusion → ONNX INT8 cross-encoder reranking with per-stage latency timings and `bm25`/`vector`/`hybrid`/`hybrid_rerank` modes.
+- Added CLI `scripts/query_cli.py` to compare retrieval modes and rankings side by side.
+- Added unit tests: `tests/test_hybrid.py`.

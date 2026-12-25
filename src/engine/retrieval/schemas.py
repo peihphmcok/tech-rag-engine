@@ -8,6 +8,8 @@ from pydantic import BaseModel, Field
 
 from engine.ingestion.schemas import Chunk
 
+RetrievalMode = Literal["bm25", "vector", "hybrid", "hybrid_rerank"]
+
 
 class SearchHit(BaseModel):
     chunk_id: str = Field(..., min_length=1)
@@ -42,3 +44,40 @@ def load_chunks_list(chunks_path: Path) -> list[Chunk]:
 
 def load_chunks_by_id(chunks_path: Path) -> dict[str, Chunk]:
     return {chunk.chunk_id: chunk for chunk in load_chunks_list(chunks_path)}
+
+
+class FusedHit(BaseModel):
+    chunk_id: str = Field(..., min_length=1)
+    rrf_score: float = Field(..., ge=0.0)
+    rank: int = Field(..., ge=1)
+    bm25_rank: int | None = Field(default=None, ge=1)
+    bm25_score: float | None = None
+    vector_rank: int | None = Field(default=None, ge=1)
+    vector_score: float | None = None
+
+
+class RetrievedChunk(BaseModel):
+    chunk: Chunk
+    final_rank: int = Field(..., ge=1)
+    final_score: float
+    bm25_rank: int | None = None
+    vector_rank: int | None = None
+    rrf_score: float | None = None
+    rerank_score: float | None = None
+
+
+class StageTimings(BaseModel):
+    bm25_ms: float = 0.0
+    embed_ms: float = 0.0
+    vector_ms: float = 0.0
+    fusion_ms: float = 0.0
+    rerank_ms: float = 0.0
+    total_ms: float = 0.0
+
+
+class RetrievalResult(BaseModel):
+    query: str
+    mode: RetrievalMode
+    candidate_count: int = Field(..., ge=0)
+    hits: list[RetrievedChunk]
+    timings: StageTimings

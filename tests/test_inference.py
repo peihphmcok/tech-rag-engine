@@ -62,7 +62,7 @@ def test_onnx_embedder_shape_norm_and_semantics() -> None:
     assert q_vec.shape == (384,)
     assert doc_vecs.shape == (2, 384)
     np.testing.assert_allclose(np.linalg.norm(doc_vecs, axis=1), np.ones(2), atol=1e-4)
-    # Câu đúng chủ đề FastAPI phải có độ tương đồng cao hơn hẳn câu lạc đề
+    # Relevant FastAPI passage must score higher than the off-topic passage
     assert float(q_vec @ doc_vecs[0]) > float(q_vec @ doc_vecs[1])
 
 

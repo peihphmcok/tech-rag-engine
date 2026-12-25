@@ -15,19 +15,19 @@ _CAMEL_RE = re.compile(r"([a-z0-9])([A-Z])")
 
 
 def tokenize_technical(text: str) -> list[str]:
-    """Tách từ phù hợp tài liệu kỹ thuật: giữ cả định danh gốc và thành phần con."""
+    """Tokenize technical text, keeping both original identifiers and split sub-tokens."""
     tokens: list[str] = []
     for raw in _TOKEN_RE.findall(text):
         lowered = raw.lower()
         tokens.append(lowered)
 
-        # Tách snake_case (vd: chunk_overlap -> chunk, overlap)
+        # Split snake_case (e.g., chunk_overlap -> chunk, overlap)
         if "_" in lowered:
             parts = [p for p in lowered.split("_") if p]
             if len(parts) > 1:
                 tokens.extend(parts)
 
-        # Tách camelCase / PascalCase (vd: BaseModel -> base, model)
+        # Split camelCase / PascalCase (e.g., BaseModel -> base, model)
         camel_split = _CAMEL_RE.sub(r"\1 \2", raw).lower().split()
         if len(camel_split) > 1:
             tokens.extend(camel_split)

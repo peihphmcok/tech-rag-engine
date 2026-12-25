@@ -18,7 +18,7 @@ class _Section:
 
 
 def split_into_sections(markdown_text: str) -> list[_Section]:
-    """Tách văn bản Markdown theo cấu trúc tiêu đề, bỏ qua dấu # trong khối code."""
+    """Split Markdown text into sections by heading hierarchy, ignoring '#' in code blocks."""
     sections: list[_Section] = []
     heading_stack: list[tuple[int, str]] = []
     buffer: list[str] = []
@@ -44,7 +44,7 @@ def split_into_sections(markdown_text: str) -> list[_Section]:
                 buffer.clear()
                 level = len(match.group(1))
                 title = _ANCHOR_RE.sub("", match.group(2)).strip()
-                # Loại bỏ mọi tiêu đề cùng cấp hoặc sâu hơn trên ngăn xếp
+                # Pop all headings at the same or deeper level from the stack
                 while heading_stack and heading_stack[-1][0] >= level:
                     heading_stack.pop()
                 heading_stack.append((level, title))
@@ -57,7 +57,7 @@ def split_into_sections(markdown_text: str) -> list[_Section]:
 
 
 def _split_long_block(text: str, max_chars: int, overlap: int) -> list[str]:
-    """Cắt khối văn bản vượt ngưỡng theo ranh giới từ và có độ chồng lấp an toàn."""
+    """Split an oversized text block on word boundaries with safe overlap."""
     if len(text) <= max_chars:
         return [text]
 
@@ -68,7 +68,7 @@ def _split_long_block(text: str, max_chars: int, overlap: int) -> list[str]:
     while start < n:
         end = min(start + max_chars, n)
         if end < n:
-            # Lùi về khoảng trắng gần nhất trong nửa sau đoạn để tránh cắt đứt giữa từ
+            # Backtrack to the last space in the second half to avoid splitting mid-word
             split_at = text.rfind(" ", start + max_chars // 2, end)
             if split_at > start:
                 end = split_at
@@ -80,7 +80,7 @@ def _split_long_block(text: str, max_chars: int, overlap: int) -> list[str]:
         if end >= n:
             break
 
-        # Đảm bảo con trỏ luôn tiến về phía trước (chống lặp vô hạn)
+        # Ensure the cursor always advances to prevent infinite loops
         next_start = max(start + 1, end - overlap)
         start = next_start
 
@@ -88,7 +88,7 @@ def _split_long_block(text: str, max_chars: int, overlap: int) -> list[str]:
 
 
 def _split_paragraphs_keeping_code(body: str) -> list[str]:
-    """Tách theo dòng trống nhưng giữ nguyên vẹn các khối code fence."""
+    """Split on blank lines while keeping fenced code blocks intact."""
     blocks: list[str] = []
     current: list[str] = []
     in_code_block = False

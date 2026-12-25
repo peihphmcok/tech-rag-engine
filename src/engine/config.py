@@ -23,6 +23,9 @@ class RetrievalConfig(BaseModel):
     vector_top_k: int = Field(default=20, ge=1, le=100)
     rerank_top_k: int = Field(default=5, ge=1, le=50)
     rrf_k: int = Field(default=60, ge=1)
+    rrf_candidates: int = Field(default=20, ge=1)
+    bm25_weight: float = Field(default=1.0, gt=0.0)
+    vector_weight: float = Field(default=1.0, gt=0.0)
     bm25_k1: float = Field(default=1.5, gt=0.0)
     bm25_b: float = Field(default=0.75, ge=0.0, le=1.0)
 
