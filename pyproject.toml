@@ -8,9 +8,12 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "numpy>=2.5.5",
+    "onnxruntime>=1.32.0",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
     "pyyaml>=6.0.5",
+    "tokenizers>=0.22,<1.0",
 ]
 
 [build-system]
@@ -41,7 +44,9 @@ testpaths = ["tests"]
 addopts = "-q --tb=short"
 
 [tool.pyrefly]
-python-interpreter-path = ".venv/Scripts/python.exe"
+python-version = "3.12"
+skip-interpreter-query = true
+site-packages-path = [".venv/lib/python3.12/site-packages"]
 search-path = ["src"]
 
 [dependency-groups]
@@ -50,5 +55,25 @@ dev = [
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "ruff>=0.17.8",
+    "types-psutil>=7.2.2.20261223",
     "types-pyyaml>=6.0.12.20261220",
 ]
+export = [
+    "onnx>=1.24.0",
+    "psutil>=7.2.2",
+    "torch>=2.16.0",
+    "transformers>=4.48",
+]
+
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
+
+[[tool.mypy.overrides]]
+module = ["onnxruntime.*", "tokenizers.*", "transformers.*", "onnx.*", "psutil.*"]
+ignore_missing_imports = true

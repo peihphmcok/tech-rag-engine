@@ -32,6 +32,18 @@ class RetrievalConfig(BaseModel):
         return self
 
 
+class InferenceConfig(BaseModel):
+    embedder_onnx_dir: Path = Path("models/onnx/bge-small-en-v1.5")
+    embedder_model_file: str = "model_int8.onnx"
+    embedder_pooling: Literal["cls", "mean"] = "cls"
+    embedder_query_prefix: str = "Represent this sentence for searching relevant passages: "
+    reranker_onnx_dir: Path = Path("models/onnx/ms-marco-MiniLM-L-6-v2")
+    reranker_model_file: str = "model_int8.onnx"
+    max_length: int = Field(default=512, ge=32, le=2048)
+    batch_size: int = Field(default=32, ge=1, le=256)
+    intra_op_num_threads: int = Field(default=4, ge=1, le=32)
+
+
 class LLMConfig(BaseModel):
     base_url: str = "http://localhost:11434/v1"
     api_key: SecretStr = SecretStr("ollama")
@@ -54,6 +66,8 @@ class Settings(BaseSettings):
     paths: PathsConfig = Field(default_factory=PathsConfig)
     retrieval: RetrievalConfig = Field(default_factory=RetrievalConfig)
     llm: LLMConfig = Field(default_factory=LLMConfig)
+
+    inference: InferenceConfig = Field(default_factory=InferenceConfig)
 
 
 @lru_cache(maxsize=1)

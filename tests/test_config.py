@@ -8,9 +8,7 @@ from pydantic import ValidationError
 from engine.config import RetrievalConfig, Settings
 
 
-def test_default_settings_load_cleanly(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_default_settings_load_cleanly(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.chdir(tmp_path)
     settings = Settings()
     assert settings.app_name == "tech-rag-engine"
@@ -18,9 +16,7 @@ def test_default_settings_load_cleanly(
     assert settings.retrieval.chunk_overlap == 64
 
 
-def test_env_override_and_secret_masking(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_env_override_and_secret_masking(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("RETRIEVAL__CHUNK_SIZE", "256")
     monkeypatch.setenv("LLM__API_KEY", "sk-super-secret-value")
