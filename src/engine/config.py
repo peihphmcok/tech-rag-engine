@@ -13,6 +13,7 @@ class PathsConfig(BaseModel):
     processed_data_dir: Path = Path("data/processed")
     eval_data_dir: Path = Path("data/eval")
     models_dir: Path = Path("models")
+    index_dir: Path = Path("data/index")
 
 
 class RetrievalConfig(BaseModel):
@@ -22,6 +23,8 @@ class RetrievalConfig(BaseModel):
     vector_top_k: int = Field(default=20, ge=1, le=100)
     rerank_top_k: int = Field(default=5, ge=1, le=50)
     rrf_k: int = Field(default=60, ge=1)
+    bm25_k1: float = Field(default=1.5, gt=0.0)
+    bm25_b: float = Field(default=0.75, ge=0.0, le=1.0)
 
     @model_validator(mode="after")
     def validate_invariants(self) -> RetrievalConfig:

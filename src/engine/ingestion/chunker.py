@@ -8,6 +8,7 @@ from engine.ingestion.schemas import Chunk, RawDocument
 
 _HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*#*$")
 _FENCE_RE = re.compile(r"^\s*(```|~~~)")
+_ANCHOR_RE = re.compile(r"\s*\{#[^}]+\}\s*$")
 
 
 @dataclass(frozen=True)
@@ -42,7 +43,7 @@ def split_into_sections(markdown_text: str) -> list[_Section]:
                 flush()
                 buffer.clear()
                 level = len(match.group(1))
-                title = match.group(2).strip()
+                title = _ANCHOR_RE.sub("", match.group(2)).strip()
                 # Loại bỏ mọi tiêu đề cùng cấp hoặc sâu hơn trên ngăn xếp
                 while heading_stack and heading_stack[-1][0] >= level:
                     heading_stack.pop()

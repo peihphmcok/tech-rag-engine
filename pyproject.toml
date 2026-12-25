@@ -8,6 +8,7 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "faiss-cpu>=1.16.1",
     "numpy>=2.5.5",
     "onnxruntime>=1.32.0",
     "pydantic>=2.14.4",
@@ -75,5 +76,5 @@ explicit = true
 torch = [{ index = "pytorch-cpu" }]
 
 [[tool.mypy.overrides]]
-module = ["onnxruntime.*", "tokenizers.*", "transformers.*", "onnx.*", "psutil.*"]
+module = ["onnxruntime.*", "tokenizers.*", "transformers.*", "onnx.*", "faiss.*"]
 ignore_missing_imports = true
